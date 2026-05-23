@@ -223,7 +223,7 @@
 
     try {
       let resp;
-      const isImport = (source === 'seedfinder' || source === 'forum') || force;
+      const isImport = (source === 'seedfinder' || source === 'forum' || source === 'free-text') || force;
       if (isImport) {
         const useSource = source || (breederSlug === 'forum-import' ? 'forum' : 'seedfinder');
         const useRealName = realName || strainName;
@@ -289,10 +289,19 @@
           return 90;
         }
 
+        const importPayload = {
+          strain_slug: useStrainSlug,
+          breeder_slug: useBreederSlug,
+          force: force
+        };
+        if (source === 'free-text') {
+          importPayload.query = strainName;
+        }
+
         resp = await fetch('/api/strains/import', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ strain_slug: useStrainSlug, breeder_slug: useBreederSlug, force: force })
+          body: JSON.stringify(importPayload)
         });
 
         if (!resp.ok) {
@@ -407,7 +416,18 @@
           </button>
         ` : ''}
       </div>
-      ${d.rsp ? `<span class="rsp-badge">${d.rsp}</span>` : ''}`;
+      ${d.rsp ? `<span class="rsp-badge">${d.rsp}</span>` : `<span class="rsp-badge community">Community Data Only</span>`}`;
+
+    if (!d.rsp) {
+      html += `<div class="community-notice-box">
+        <div class="community-notice-title">
+          <span>⚠️</span> Community Data Only
+        </div>
+        <div>
+          This strain is not registered in the Kannapedia genomic database. DNA sequencing, cannabinoid, and terpene profiles are unavailable. Displaying forum observations and SeedFinder lineage details instead.
+        </div>
+      </div>`;
+    }
 
     // Strain-level info (breeder, type, description) — always available
     const hasStrainInfo = d.description || d.strain_type || d.breeder || (d.lineage && Object.keys(d.lineage).length);
@@ -637,6 +657,21 @@
       searchTimeout = setTimeout(() => performSearch(searchInput.value), 200);
     });
 
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        clearTimeout(searchTimeout);
+        const query = searchInput.value.trim();
+        if (query) {
+          const resultsEl = document.getElementById('search-results');
+          if (resultsEl) {
+            resultsEl.classList.remove('active');
+            resultsEl.replaceChildren();
+          }
+          loadStrainDetail(query, 'free-text', query, 'free-text', query);
+        }
+      }
+    });
+
     // View tabs
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
@@ -805,6 +840,13 @@
               const badge = document.createElement('span');
               badge.className = 'search-result-badge forum';
               badge.textContent = 'Forums';
+              metaDiv.appendChild(badge);
+            }
+
+            if (!s.rsp && s.source !== 'seedfinder' && s.source !== 'forum') {
+              const badge = document.createElement('span');
+              badge.className = 'search-result-badge community';
+              badge.textContent = 'Community';
               metaDiv.appendChild(badge);
             }
 
