@@ -10,17 +10,18 @@
 </head>
 <body>
   <div id="app">
-    <!-- Top Mode Switcher Bar -->
-    <div class="top-mode-bar">
-      <button class="mode-btn active" id="btn-mode-strain" data-mode="strain">🌿 Strain Explorer</button>
-      <button class="mode-btn" id="btn-mode-glass" data-mode="glass">🔮 Glass Search</button>
-    </div>
-
     <!-- Sidebar -->
     <div id="sidebar">
       <div class="sidebar-header">
-        <h1 id="app-title">Treesearch</h1>
-        <div class="subtitle" id="app-subtitle">Strain Network Explorer</div>
+        <div class="header-title-row">
+          <h1 id="app-title">Treesearch</h1>
+          <div class="subtitle" id="app-subtitle">Strain Network Explorer</div>
+        </div>
+        <!-- Mode Switcher Pill Control -->
+        <div class="top-mode-bar">
+          <button class="mode-btn active" id="btn-mode-strain" data-mode="strain">🌿 Strains</button>
+          <button class="mode-btn" id="btn-mode-glass" data-mode="glass">🔮 Heady Glass</button>
+        </div>
       </div>
 
       <!-- Strain Mode Controls -->
