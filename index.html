@@ -3,61 +3,127 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Treesearch — Strain Network</title>
-  <meta name="description" content="Interactive cannabis strain network visualization with genetic and terpene analysis">
-  <link rel="stylesheet" href="/static/app.css?v=1.1.0">
+  <title>Treesearch — Strain & Heady Glass Explorer</title>
+  <meta name="description" content="Interactive cannabis strain network and heady glass blower directory with state map analysis">
+  <link rel="stylesheet" href="/static/app.css?v=1.2.0">
   <script src="https://unpkg.com/vis-network@9.1.6/standalone/umd/vis-network.min.js"></script>
 </head>
 <body>
   <div id="app">
+    <!-- Top Mode Switcher Bar -->
+    <div class="top-mode-bar">
+      <button class="mode-btn active" id="btn-mode-strain" data-mode="strain">🌿 Strain Explorer</button>
+      <button class="mode-btn" id="btn-mode-glass" data-mode="glass">🔮 Glass Search</button>
+    </div>
+
     <!-- Sidebar -->
     <div id="sidebar">
       <div class="sidebar-header">
-        <h1>Treesearch</h1>
-        <div class="subtitle">Strain Network Explorer</div>
+        <h1 id="app-title">Treesearch</h1>
+        <div class="subtitle" id="app-subtitle">Strain Network Explorer</div>
       </div>
 
-      <div class="search-wrap">
-        <input type="text" class="search-input" id="search-input" placeholder="Search strains by name...">
-        <div class="search-results" id="search-results"></div>
-      </div>
+      <!-- Strain Mode Controls -->
+      <div id="strain-controls">
+        <div class="search-wrap">
+          <input type="text" class="search-input" id="search-input" placeholder="Search strains by name...">
+          <div class="search-results" id="search-results"></div>
+        </div>
 
-      <div class="view-tabs">
-        <button class="tab-btn active" data-view="network">Network</button>
-        <button class="tab-btn" data-view="tree">Phylo Tree</button>
-        <button class="tab-btn" data-view="full-tree">Full Tree</button>
-      </div>
+        <div class="view-tabs">
+          <button class="tab-btn active" data-view="network">Network</button>
+          <button class="tab-btn" data-view="tree">Phylo Tree</button>
+          <button class="tab-btn" data-view="full-tree">Full Tree</button>
+        </div>
 
-      <div class="relation-toggle">
-        <button class="rel-btn active-genetic" data-rel="genetic">Genetic</button>
-        <button class="rel-btn" data-rel="terpene">Terpene</button>
-        <button class="rel-btn" data-rel="lineage">Lineage</button>
-        <button class="rel-btn" data-rel="combined">Combined</button>
-      </div>
+        <div class="relation-toggle">
+          <button class="rel-btn active-genetic" data-rel="genetic">Genetic</button>
+          <button class="rel-btn" data-rel="terpene">Terpene</button>
+          <button class="rel-btn" data-rel="lineage">Lineage</button>
+          <button class="rel-btn" data-rel="combined">Combined</button>
+        </div>
 
-      <div class="options-toggle">
-        <div class="checkbox-wrap">
-          <input type="checkbox" id="chk-show-lineage">
-          <label for="chk-show-lineage">Show Lineage Connections</label>
+        <div class="options-toggle">
+          <div class="checkbox-wrap">
+            <input type="checkbox" id="chk-show-lineage">
+            <label for="chk-show-lineage">Show Lineage Connections</label>
+          </div>
+        </div>
+
+        <div id="strain-panel">
+          <div class="empty-state">
+            <div class="icon">🌿</div>
+            <div>Click a node to view strain details</div>
+            <div style="font-size:11px;margin-top:4px">Use search to find specific strains</div>
+          </div>
         </div>
       </div>
 
+      <!-- Glass Search Mode Controls -->
+      <div id="glass-controls" style="display: none;">
+        <div class="search-wrap">
+          <input type="text" class="search-input" id="glass-search-input" placeholder="Search glass blowers by artist or style...">
+          <div class="search-results" id="glass-search-results"></div>
+        </div>
 
+        <div class="state-filter-wrap">
+          <select id="glass-state-select" class="glass-select">
+            <option value="">🇺🇸 All States & Regions</option>
+            <option value="CA">California (CA)</option>
+            <option value="CO">Colorado (CO)</option>
+            <option value="OR">Oregon (OR)</option>
+            <option value="WA">Washington (WA)</option>
+            <option value="NC">North Carolina (NC)</option>
+            <option value="PA">Pennsylvania (PA)</option>
+            <option value="KY">Kentucky (KY)</option>
+            <option value="TX">Texas (TX)</option>
+          </select>
+        </div>
 
-      <div id="strain-panel">
-        <div class="empty-state">
-          <div class="icon">🌿</div>
-          <div>Click a node to view strain details</div>
-          <div style="font-size:11px;margin-top:4px">Use search to find specific strains</div>
+        <div class="view-tabs">
+          <button class="glass-tab-btn active" data-glass-view="network">🕸️ Network</button>
+          <button class="glass-tab-btn" data-glass-view="map">🗺️ US Map</button>
+          <button class="glass-tab-btn" data-glass-view="leaderboard">🏆 Leaderboard</button>
+        </div>
+
+        <button class="submit-blower-btn" id="btn-open-submit-modal">➕ Submit Glass Blower</button>
+
+        <div id="glass-artist-panel">
+          <div class="empty-state">
+            <div class="icon">🔮</div>
+            <div>Select an artist or state pin to view glass blower bio & ratings</div>
+            <div style="font-size:11px;margin-top:4px">Discover local niche heady artists</div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Main Graph Area -->
+    <!-- Main Display Area -->
     <div id="main-area">
       <div class="stats-bar" id="stats-bar"></div>
+      
+      <!-- Vis Network Container -->
       <div class="graph-container" id="graph-container"></div>
-      <div class="graph-controls">
+      
+      <!-- Interactive US Map Container (Glass Search Mode) -->
+      <div class="map-container" id="glass-map-container" style="display: none;">
+        <div class="map-header">
+          <h3>🇺🇸 US Heady Glass Blower Distribution Map</h3>
+          <p>Click any state code to filter local niche glass artists</p>
+        </div>
+        <div class="map-grid" id="map-grid"></div>
+      </div>
+
+      <!-- Leaderboard Container (Glass Search Mode) -->
+      <div class="leaderboard-container" id="glass-leaderboard-container" style="display: none;">
+        <div class="leaderboard-header">
+          <h3>🏆 Heady Glass Blowers Leaderboard</h3>
+          <p>Community-rated master glass artists & niche blowers</p>
+        </div>
+        <div class="leaderboard-list" id="glass-leaderboard-list"></div>
+      </div>
+
+      <div class="graph-controls" id="graph-controls-bar">
         <button class="ctrl-btn" id="btn-zoom-in" title="Zoom in">+</button>
         <button class="ctrl-btn" id="btn-zoom-out" title="Zoom out">−</button>
         <button class="ctrl-btn" id="btn-fit" title="Fit to view">⟲</button>
@@ -66,9 +132,38 @@
     </div>
   </div>
 
+  <!-- Glass Blower Submission Modal -->
+  <div class="modal-overlay" id="submit-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>➕ Submit New Glass Blower</h3>
+        <button class="modal-close" id="btn-close-submit-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label>Artist / Studio Name *</label>
+        <input type="text" id="sub-name" placeholder="e.g. Banjo Glass, Salt, Local Artist..." required>
+
+        <label>State / Region (US State Code)</label>
+        <input type="text" id="sub-state" placeholder="e.g. CA, NC, CO, OR..." maxlength="2">
+
+        <label>Instagram Handle or Website Link</label>
+        <input type="text" id="sub-link" placeholder="https://instagram.com/artist handle or site">
+
+        <label>Source URLs / Proof (comma separated)</label>
+        <textarea id="sub-sources" placeholder="Links to online shop, gallery, or forum post"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="btn-cancel-submit">Cancel</button>
+        <button class="btn-primary" id="btn-confirm-submit">Submit Artist</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script src="/static/phylogenetic_tree.js?v=1.1.0"></script>
-  <script src="/static/app.js?v=1.1.0"></script>
+  <script src="/static/app.js?v=1.2.0"></script>
+  <script src="/static/glass_app.js?v=1.2.0"></script>
 </body>
 </html>
+
