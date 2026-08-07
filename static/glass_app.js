@@ -420,7 +420,12 @@
 
       const res = await resp.json();
       if (res.success) {
-        showToast('➕ Submitted artist to network!');
+        if (res.crawling) {
+          showToast('➕ Submitted! Scraper analyzing link for artists & collabs...');
+          setTimeout(() => { loadGlassData(); }, 5000);
+        } else {
+          showToast('➕ Submitted artist to network!');
+        }
         document.getElementById('submit-modal').style.display = 'none';
         document.getElementById('sub-name').value = '';
         document.getElementById('sub-state').value = '';
