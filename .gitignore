@@ -23,3 +23,9 @@ Thumbs.db
 visualization.html
 genetic_relationships_3d.html
 build.log
+
+# Repo hygiene (secrets & generated waste)
+.env
+.env.*
+!.env.example
+!.env.*.example
